@@ -1,0 +1,21 @@
+offset,holding_register,name,type,owner,description
+0,40001,command_code,WORD,ESP32,1 start; 2 stop; 3 select left; 4 select right; 7 frequency setpoint
+1,40002,command_id,WORD,ESP32,1..65535; 0 reserved
+2,40003,command_value,WORD,ESP32,0..600 deci-Hz for setpoint command; 0 for other commands
+3,40004,esp_heartbeat,WORD,ESP32,incremented every second
+4,40005,reserved_4,WORD,reserved,do not use
+5,40006,reserved_5,WORD,reserved,do not use
+6,40007,reserved_6,WORD,reserved,do not use
+7,40008,reserved_7,WORD,reserved,do not use
+8,40009,logical_run_state,WORD,PLC,0 stopped; 1 logical run request active; not physical motor feedback
+9,40010,direction,WORD,PLC,0 not selected; 1 left; 2 right
+10,40011,reserved_10,WORD,reserved,physical frequency feedback is unavailable and remains zero
+11,40012,frequency_setpoint_dhz,WORD,PLC,0..600 deci-Hz; engineering setpoint only; no V20 output conversion
+12,40013,inputs,WORD,PLC,bit0 simulated local permission
+13,40014,drive_io_binding_enabled,WORD,PLC,always 0; physical V20 I/O binding is unimplemented and disabled
+14,40015,alarm,WORD,PLC,1 heartbeat timeout
+15,40016,plc_heartbeat,WORD,PLC,cyclic counter
+16,40017,ack_id,WORD,PLC,last processed command ID
+17,40018,result,WORD,PLC,0 none/unresolved; 1 accepted; 2 no local permission; 3 frequency range; 4 unknown command; 5 direction not selected; 6 startup-in-flight command ignored
+18,40019,remote_enable,WORD,PLC,1 allowed by local permission and heartbeat
+19,40020,protocol_version,WORD,PLC,2

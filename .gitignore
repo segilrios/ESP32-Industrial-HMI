@@ -1,0 +1,10 @@
+firmware/.pio/
+firmware/include/config.local.h
+__pycache__/
+*.pyc
+.venv/
+*.log
+.playwright-mcp/
+.codegraph/
+.atl/
+v20_operating_instructions_es-ES_es-ES.pdf

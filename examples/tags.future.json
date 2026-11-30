@@ -1,0 +1,9 @@
+{
+  "implemented": false,
+  "devices": [{"id":"PLC_01","protocol":"modbus_tcp","ip":"192.168.1.10","port":502,"unit":1}],
+  "tags": [
+    {"id":"running","device":"PLC_01","offset":8,"type":"uint16","scale":1,"unit":"state","access":"read","widget":"status"},
+    {"id":"direction","device":"PLC_01","offset":9,"type":"uint16","scale":1,"unit":"direction","access":"read","widget":"status"},
+    {"id":"frequency_setpoint","device":"PLC_01","offset":11,"type":"uint16","scale":0.1,"unit":"Hz","access":"read","widget":"value"}
+  ]
+}

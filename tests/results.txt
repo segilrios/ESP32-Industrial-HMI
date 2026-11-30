@@ -1,0 +1,16 @@
+test_control_and_duplicate (test_simulator.TestPlant.test_control_and_duplicate) ... ok
+test_http (test_simulator.TestPlant.test_http) ... 127.0.0.1 - - [25/Nov/2026 22:10:24] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 22:10:24] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [25/Nov/2026 22:10:24] "POST /api/commands HTTP/1.1" 202 -
+127.0.0.1 - - [25/Nov/2026 22:10:24] "POST /api/commands HTTP/1.1" 422 -
+ok
+test_range (test_simulator.TestPlant.test_range) ... ok
+test_requires_heartbeat (test_simulator.TestPlant.test_requires_heartbeat) ... ok
+test_status_register_protected_in_sim (test_simulator.TestPlant.test_status_register_protected_in_sim) ... ok
+test_tcp (test_simulator.TestPlant.test_tcp) ... ok
+test_timeout (test_simulator.TestPlant.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.528s
+
+OK

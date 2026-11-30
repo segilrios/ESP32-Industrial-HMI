@@ -1,0 +1,93 @@
+// Draft SCL: create the FB and instance, then adapt syntax to the confirmed TIA version.
+// Logical motor simulation only. No physical V20 I/O is mapped or written.
+FUNCTION_BLOCK "FB_HMI_Demo"
+VAR_INPUT
+    LocalEnable : Bool; // Keep FALSE at startup; enable only on an isolated simulated bench.
+END_VAR
+VAR_IN_OUT
+    R : Array[0..19] of Word;
+END_VAR
+VAR
+    Initialized : Bool;
+    Running : Bool;
+    Direction : UInt;
+    FrequencySetpointDeciHz : UInt;
+    LastID : Word;
+    Result : Word;
+    LastBeat : Word;
+    HeartbeatSeen : Bool;
+    HeartbeatTimeout : TON;
+    Tick : TON;
+    PlcBeat : UInt;
+END_VAR
+VAR_TEMP
+    Changed : Bool;
+    Allowed : Bool;
+END_VAR
+BEGIN
+    IF NOT #Initialized THEN
+        #Initialized := TRUE;
+        #Running := FALSE;
+        #Direction := 0;
+        #FrequencySetpointDeciHz := 0;
+        #LastID := #R[1];
+        #LastBeat := #R[3];
+        #HeartbeatSeen := FALSE;
+        IF #R[1] = W#16#0000 THEN
+            #Result := W#16#0000;
+        ELSIF #R[1] = #R[16] THEN
+            #Result := #R[17]; // Preserve the result of an already acknowledged command.
+        ELSE
+            #Result := W#16#0006; // Ignore a command already present during startup.
+        END_IF;
+    END_IF;
+    #Changed := #R[3] <> #LastBeat;
+    IF #Changed THEN
+        #LastBeat := #R[3];
+        #HeartbeatSeen := TRUE;
+    END_IF;
+    #HeartbeatTimeout(IN := NOT #Changed, PT := T#3s);
+    #Allowed := #LocalEnable AND #HeartbeatSeen AND NOT #HeartbeatTimeout.Q;
+    IF NOT #Allowed THEN
+        #Running := FALSE;
+    END_IF;
+    IF (#R[1] <> W#16#0000) AND (#R[1] <> #LastID) THEN
+        #LastID := #R[1];
+        #Result := W#16#0001;
+        IF #R[0] = W#16#0002 THEN
+            #Running := FALSE;
+        ELSIF NOT #Allowed THEN
+            #Result := W#16#0002;
+        ELSE
+            CASE WORD_TO_UINT(#R[0]) OF
+                1: IF #Direction = 0 THEN
+                       #Result := W#16#0005;
+                   ELSE
+                       #Running := TRUE;
+                   END_IF;
+                3: #Running := FALSE; #Direction := 1;
+                4: #Running := FALSE; #Direction := 2;
+                7: IF WORD_TO_UINT(#R[2]) <= 600 THEN
+                       #FrequencySetpointDeciHz := WORD_TO_UINT(#R[2]);
+                   ELSE #Result := W#16#0003; END_IF;
+                ELSE #Result := W#16#0004;
+            END_CASE;
+        END_IF;
+    END_IF;
+    #Tick(IN := NOT #Tick.Q, PT := T#250ms);
+    IF #Tick.Q THEN
+        IF #PlcBeat = 65535 THEN #PlcBeat := 0; ELSE #PlcBeat := #PlcBeat + 1; END_IF;
+    END_IF;
+    #R[8] := BOOL_TO_WORD(#Running);
+    #R[9] := UINT_TO_WORD(#Direction);
+    #R[10] := W#16#0000; // Reserved: no physical frequency feedback is available.
+    #R[11] := UINT_TO_WORD(#FrequencySetpointDeciHz);
+    #R[12] := BOOL_TO_WORD(#LocalEnable);
+    #R[13] := W#16#0000; // Physical V20 output binding is intentionally disabled.
+    #R[14] := BOOL_TO_WORD(#HeartbeatTimeout.Q);
+    #R[15] := UINT_TO_WORD(#PlcBeat);
+    #R[16] := #LastID;
+    #R[17] := #Result;
+    #R[18] := BOOL_TO_WORD(#Allowed);
+    #R[19] := W#16#0002;
+END_FUNCTION_BLOCK

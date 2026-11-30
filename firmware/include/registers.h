@@ -1,0 +1,9 @@
+#pragma once
+#include <stdint.h>
+namespace Reg {
+constexpr uint16_t CODE=0, ID=1, VALUE=2, HEARTBEAT=3;
+constexpr uint16_t STATE=8, DIRECTION=9, FREQUENCY_SETPOINT=11, INPUTS=12,
+ DRIVE_IO_BINDING_ENABLED=13, ALARM=14, PLC_HEARTBEAT=15, ACK=16, RESULT=17,
+ ENABLE=18, VERSION=19;
+constexpr uint16_t COUNT=20, PROTOCOL_VERSION=2;
+}
